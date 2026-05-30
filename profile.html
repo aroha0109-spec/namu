@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>namu — 프로필</title>
+  <link rel="stylesheet" href="namu.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #FDFBE6;
+      --sage: #6B906B;
+      --brown: #635347;
+      --white: #FFFFFF;
+      --border: #E4E4E4;
+      --muted: #AAAAAA;
+      --nav-h: 78px;
+    }
+
+    body {
+      background: #E8E4DC;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--cream);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: var(--nav-h);
+    }
+
+    .page-header {
+      padding: 28px 28px 0;
+      text-align: center;
+    }
+
+    .page-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1.2;
+    }
+
+    .header-line {
+      margin-top: 20px;
+      border: none;
+      border-top: 1px solid rgba(99, 83, 71, 0.32);
+    }
+
+    .profile-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 24px 0;
+    }
+
+    .avatar-box {
+      width: 160px;
+      height: 160px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-box svg { width: 120px; height: 120px; }
+
+    .avatar-box.editing {
+      cursor: pointer;
+      border-color: var(--sage);
+    }
+
+    .avatar-hint {
+      display: none;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(90,74,64,0.55);
+      color: #fff;
+      font-size: 0.6875rem;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .avatar-box.editing .avatar-hint { display: block; }
+
+    .profile-name {
+      margin-top: 20px;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--brown);
+    }
+
+    .profile-bio {
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .edit-field {
+      display: none;
+      width: 100%;
+      max-width: 280px;
+      margin-top: 12px;
+    }
+
+    .edit-field.show { display: block; }
+
+    .edit-field input,
+    .edit-field textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      color: var(--brown);
+      outline: none;
+      text-align: center;
+    }
+
+    .edit-field input:focus,
+    .edit-field textarea:focus { border-color: var(--sage); }
+
+    .edit-field textarea {
+      resize: none;
+      min-height: 60px;
+      margin-top: 8px;
+    }
+
+    .edit-save-btn {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 32px;
+      background: var(--sage);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .edit-save-btn.show { display: block; }
+
+    .stats {
+      width: 100%;
+      padding: 32px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stat-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 0.9375rem;
+      color: var(--brown);
+    }
+
+    .stat-bar .value { font-weight: 500; }
+
+    .footer-actions {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 40px 24px 28px;
+    }
+
+    .logout-link {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .edit-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--sage);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-btn.active { background: var(--brown); }
+
+    .edit-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--white);
+      fill: none;
+    }
+
+    .hidden-input { display: none; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: var(--nav-h);
+      background: var(--sage);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: rgba(255,255,255,0.75);
+      font-size: 0.6875rem;
+      padding: 8px 20px;
+    }
+
+    .nav-item svg { width: 24px; height: 24px; }
+    .nav-item.active { color: var(--white); }
+  </style>
+</head>
+<body class="font-ui">
+  <div class="app">
+    <header class="page-header">
+      <h1 class="page-title">프로필</h1>
+      <hr class="header-line">
+    </header>
+
+    <section class="profile-section">
+      <div class="avatar-box" id="avatarBox">
+        <svg id="defaultAvatar" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="38" cy="42" rx="10" ry="14" stroke="#635347" stroke-width="2"/>
+          <ellipse cx="82" cy="42" rx="10" ry="14" stroke="#635347" stroke-width="2"/>
+          <circle cx="60" cy="55" r="28" stroke="#635347" stroke-width="2"/>
+          <circle cx="50" cy="52" r="2.5" fill="#635347"/>
+          <circle cx="70" cy="52" r="2.5" fill="#635347"/>
+          <ellipse cx="60" cy="60" rx="4" ry="3" stroke="#635347" stroke-width="1.5"/>
+          <path d="M54 66 Q60 72 66 66" stroke="#635347" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M42 82 Q60 78 78 82 L78 95 Q60 100 42 95 Z" stroke="#635347" stroke-width="2"/>
+          <circle cx="88" cy="78" r="6" stroke="#635347" stroke-width="1.5"/>
+          <circle cx="88" cy="78" r="2" fill="#635347"/>
+          <line x1="88" y1="84" x2="88" y2="92" stroke="#635347" stroke-width="1.5"/>
+        </svg>
+        <img id="avatarImg" style="display:none" alt="">
+        <span class="avatar-hint">사진 변경</span>
+      </div>
+      <input type="file" accept="image/*" class="hidden-input" id="avatarInput">
+
+      <p class="profile-name" id="displayName"></p>
+      <p class="profile-bio" id="displayBio"></p>
+
+      <div class="edit-field" id="nameField">
+        <input type="text" id="nameInput" placeholder="이름">
+      </div>
+      <div class="edit-field" id="bioField">
+        <textarea id="bioInput" placeholder="나를 한줄로 정의 한다면?"></textarea>
+      </div>
+      <button class="edit-save-btn" id="saveProfileBtn" type="button">저장하기</button>
+    </section>
+
+    <div class="stats">
+      <div class="stat-bar">
+        <span>나의 나무 🌳</span>
+        <span class="value" id="treeCount">0그루</span>
+      </div>
+      <div class="stat-bar">
+        <span>나의 별 ⭐</span>
+        <span class="value" id="starCount">0개</span>
+      </div>
+    </div>
+
+    <div class="footer-actions">
+      <button type="button" class="logout-link font-ui" id="logoutBtn">로그아웃</button>
+      <button class="edit-btn" id="editBtn" type="button" aria-label="프로필 수정">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="archive.html" class="nav-item font-ui">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+        보관함
+      </a>
+      <a href="home.html" class="nav-item font-ui">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/>
+        </svg>
+        메인
+      </a>
+      <a href="profile.html" class="nav-item font-ui active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        프로필
+      </a>
+    </nav>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="namu.js"></script>
+  <script src="namu-firebase.js"></script>
+  <script>
+    Namu.bootstrap({ requireAuth: true }).then(function() {
+    var profile = Namu.getProfile();
+    var isEditing = false;
+    var tempAvatar = profile.avatar;
+
+    function countTrees() {
+      var records = Namu.getRecords();
+      var months = {};
+      records.forEach(function(r) {
+        var d = new Date(r.createdAt);
+        months[d.getFullYear() + '-' + d.getMonth()] = true;
+      });
+      var n = Object.keys(months).length;
+      return n === 0 ? 0 : n;
+    }
+
+    function renderProfile() {
+      document.getElementById('displayName').textContent = profile.name;
+      document.getElementById('displayBio').textContent = profile.bio;
+      document.getElementById('nameInput').value = profile.name;
+      document.getElementById('bioInput').value = profile.bio;
+
+      var img = document.getElementById('avatarImg');
+      var svg = document.getElementById('defaultAvatar');
+      if (profile.avatar) {
+        img.src = profile.avatar;
+        img.style.display = 'block';
+        svg.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        svg.style.display = 'block';
+      }
+
+      var total = Namu.getRecords().length;
+      var trees = countTrees();
+      document.getElementById('starCount').textContent = total + '개';
+      document.getElementById('treeCount').textContent = (trees === 0 ? 0 : trees) + '그루';
+    }
+
+    function setEditMode(on) {
+      isEditing = on;
+      document.getElementById('editBtn').classList.toggle('active', on);
+      document.getElementById('avatarBox').classList.toggle('editing', on);
+      document.getElementById('nameField').classList.toggle('show', on);
+      document.getElementById('bioField').classList.toggle('show', on);
+      document.getElementById('saveProfileBtn').classList.toggle('show', on);
+      document.getElementById('displayName').style.display = on ? 'none' : 'block';
+      document.getElementById('displayBio').style.display = on ? 'none' : 'block';
+    }
+
+    document.getElementById('editBtn').addEventListener('click', function() {
+      if (isEditing) {
+        setEditMode(false);
+        tempAvatar = profile.avatar;
+        renderProfile();
+      } else {
+        setEditMode(true);
+      }
+    });
+
+    document.getElementById('avatarBox').addEventListener('click', function() {
+      if (isEditing) document.getElementById('avatarInput').click();
+    });
+
+    document.getElementById('avatarInput').addEventListener('change', function(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        tempAvatar = ev.target.result;
+        document.getElementById('avatarImg').src = tempAvatar;
+        document.getElementById('avatarImg').style.display = 'block';
+        document.getElementById('defaultAvatar').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', function() {
+      profile.name = document.getElementById('nameInput').value.trim() || '김땡땡';
+      profile.bio = document.getElementById('bioInput').value.trim() || '나를 한줄로 정의 한다면?';
+      profile.avatar = tempAvatar;
+      Namu.saveProfile(profile);
+      setEditMode(false);
+      renderProfile();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      if (NamuFirebase.configured() && NamuFirebase.auth) {
+        NamuFirebase.signOut().then(function() {
+          window.location.href = 'login.html';
+        });
+      } else {
+        window.location.href = 'login.html';
+      }
+    });
+
+    renderProfile();
+    });
+  </script>
+</body>
+</html>

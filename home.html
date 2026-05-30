@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>namu — 메인</title>
+  <link rel="stylesheet" href="namu.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #FDFBE6;
+      --sage: #6B906B;
+      --sage-dark: #5A7A5A;
+      --brown: #635347;
+      --brown-light: #8A7B72;
+      --white: #FFFFFF;
+      --border: #D9D4C8;
+      --star: #FFF9C4;
+      --nav-h: 82px;
+    }
+
+    body {
+      background: #E8E4DC;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--cream);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: var(--nav-h);
+    }
+
+    /* ── 헤더 ── */
+    .header {
+      padding: 32px 28px 0;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2.125rem;
+      color: var(--sage);
+      line-height: 1;
+    }
+
+    .header-line {
+      margin-top: 22px;
+      border: none;
+      border-top: 1px solid rgba(107, 144, 107, 0.35);
+    }
+
+    /* ── 메인 ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 28px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 32px;
+      color: var(--brown);
+      width: 100%;
+    }
+
+    .month-nav .arrow {
+      background: none;
+      border: none;
+      color: var(--brown);
+      font-family: inherit;
+      font-size: 1.125rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      line-height: 1;
+    }
+
+    .month-label-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--brown);
+      cursor: pointer;
+      padding: 4px 8px;
+      min-width: 48px;
+    }
+
+    .tree-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 16px 0 20px;
+    }
+
+    .tree-scene {
+      position: relative;
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 180 / 268;
+    }
+
+    .tree-svg-wrap { width: 100%; height: 100%; overflow: visible; }
+    .tree-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      shape-rendering: auto;
+    }
+
+    .stars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .star-link {
+      position: absolute;
+      display: block;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s;
+      cursor: pointer;
+      text-decoration: none;
+      filter: drop-shadow(0 1px 2px rgba(240, 230, 168, 0.6));
+      pointer-events: auto;
+    }
+
+    .star-link:hover { transform: translate(-50%, -50%) scale(1.12); }
+    .star-link svg { width: 100%; height: 100%; display: block; }
+
+    /* ── 기록 유도 ── */
+    .prompt-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      padding: 0 0 32px;
+    }
+
+    .fab {
+      flex-shrink: 0;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--white);
+      font-size: 1.875rem;
+      font-weight: 300;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(107, 144, 107, 0.28);
+    }
+
+    /* ── 하단 네비 ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: var(--nav-h);
+      background: var(--sage);
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 12px 10px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      color: rgba(255,255,255,0.72);
+      font-size: 0.75rem;
+      padding: 6px 22px;
+    }
+
+    .nav-item svg { width: 26px; height: 26px; }
+    .nav-item.active { color: var(--white); }
+
+    /* ── 나무 꾸미기 화면 ── */
+    .customize-view {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      bottom: var(--nav-h);
+      z-index: 150;
+      background: var(--cream);
+      flex-direction: column;
+    }
+
+    .customize-view.open { display: flex; }
+
+    .customize-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 28px;
+    }
+
+    .customize-hint {
+      margin-top: 36px;
+      font-size: 1.0625rem;
+      color: var(--brown-light);
+      text-align: center;
+    }
+
+    .customize-tree-row {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      gap: 8px;
+      padding: 20px 0;
+    }
+
+    .shape-arrow {
+      background: none;
+      border: none;
+      color: var(--brown-light);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 12px 8px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .customize-tree-row .tree-scene {
+      max-width: 220px;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .color-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .color-dot.active {
+      border-color: var(--sage);
+      transform: scale(1.12);
+    }
+
+    .save-tree-btn {
+      width: calc(100% - 56px);
+      max-width: 320px;
+      height: 50px;
+      margin: 0 auto 36px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 1.0625rem;
+      color: var(--brown);
+      cursor: pointer;
+    }
+
+    .save-tree-btn:hover { border-color: var(--sage); color: var(--sage); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 class="logo font-logo">namu</h1>
+      <hr class="header-line">
+    </header>
+
+    <main class="main" id="homeMain">
+      <div class="month-nav font-ui">
+        <button type="button" class="arrow" id="prevMonth" aria-label="이전 달">&#8249;</button>
+        <button type="button" class="month-label-btn" id="monthLabelBtn"></button>
+        <button type="button" class="arrow" id="nextMonth" aria-label="다음 달">&#8250;</button>
+      </div>
+
+      <div class="tree-wrap">
+        <div class="tree-scene" id="treeScene">
+          <div class="tree-svg-wrap" id="treeSvgWrap"></div>
+          <div class="stars" id="starsContainer"></div>
+        </div>
+      </div>
+
+      <div class="prompt-row">
+        <a href="record.html" class="fab" aria-label="기록 추가">+</a>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="archive.html" class="nav-item font-ui">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        보관함
+      </a>
+      <a href="home.html" class="nav-item font-ui active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M3 10.5L12 4l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V10.5z"/>
+          <path d="M9 21V13h6v8"/>
+        </svg>
+        메인
+      </a>
+      <a href="profile.html" class="nav-item font-ui">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        프로필
+      </a>
+    </nav>
+  </div>
+
+  <!-- 나무 꾸미기 (2번째 참고 화면) -->
+  <div class="customize-view" id="customizeView">
+    <header class="header">
+      <h1 class="logo font-logo">namu</h1>
+      <hr class="header-line">
+    </header>
+    <div class="customize-body">
+      <p class="customize-hint">나의 나무를 자유롭게 꾸며보세요.</p>
+      <div class="customize-tree-row">
+        <button type="button" class="shape-arrow" id="prevShape" aria-label="이전 모양">&#8249;</button>
+        <div class="tree-scene">
+          <div class="tree-svg-wrap" id="previewTreeWrap"></div>
+        </div>
+        <button type="button" class="shape-arrow" id="nextShape" aria-label="다음 모양">&#8250;</button>
+      </div>
+      <div class="color-row" id="colorRow"></div>
+      <button type="button" class="save-tree-btn" id="saveCustom">저장하기</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="namu.js"></script>
+  <script src="namu-firebase.js"></script>
+  <script>
+    Namu.bootstrap({ requireAuth: true }).then(function() {
+    var months = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+    var shapeList = ['round', 'single', 'triangle', 'pine'];
+    var shapeLabels = { round: '기본', single: '동그라미', triangle: '세모', pine: '트리' };
+    var now = new Date();
+    var currentYear = now.getFullYear();
+    var currentMonth = now.getMonth();
+    var tempSettings = { shape: 'round', starColor: 0 };
+    var previewShapeIndex = 0;
+
+    function renderTree() {
+      var settings = Namu.getTreeSettings(currentYear, currentMonth);
+      var records = Namu.getRecordsByMonth(currentYear, currentMonth);
+      var foliageScale = Namu.getFoliageScale(records.length);
+
+      document.getElementById('treeSvgWrap').innerHTML = Namu.renderTreeSvg(settings.shape, foliageScale);
+      document.getElementById('monthLabelBtn').textContent = months[currentMonth];
+      document.getElementById('treeScene').style.transform = '';
+      renderStars(settings.starColor, settings.shape, foliageScale);
+    }
+
+    function renderStars(colorIndex, shape, foliageScale) {
+      var container = document.getElementById('starsContainer');
+      container.innerHTML = '';
+      Namu.getRecordsByMonth(currentYear, currentMonth).forEach(function(r) {
+        var pos = Namu.starPosFromRecord(r, shape, foliageScale);
+        var a = document.createElement('a');
+        a.className = 'star-link';
+        a.href = 'record.html?id=' + r.id + '&from=home';
+        a.style.top = pos.top;
+        a.style.left = pos.left;
+        var size = (r.starSize || 1) * 22;
+        a.style.width = size + 'px';
+        a.style.height = size + 'px';
+        a.innerHTML = Namu.starSvg(colorIndex);
+        a.title = r.title;
+        container.appendChild(a);
+      });
+    }
+
+    function renderPreview() {
+      var shape = shapeList[previewShapeIndex];
+      document.getElementById('previewTreeWrap').innerHTML = Namu.renderTreeSvg(shape, 1);
+      tempSettings.shape = shape;
+    }
+
+    function openCustomize() {
+      tempSettings = Object.assign({}, Namu.getTreeSettings(currentYear, currentMonth));
+      previewShapeIndex = shapeList.indexOf(tempSettings.shape);
+      if (previewShapeIndex < 0) previewShapeIndex = 0;
+      renderPreview();
+      document.querySelectorAll('.color-dot').forEach(function(btn) {
+        btn.classList.toggle('active', parseInt(btn.dataset.index) === tempSettings.starColor);
+      });
+      document.getElementById('customizeView').classList.add('open');
+    }
+
+    function closeCustomize() {
+      document.getElementById('customizeView').classList.remove('open');
+    }
+
+    document.getElementById('prevMonth').addEventListener('click', function() {
+      currentMonth--;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderTree();
+    });
+
+    document.getElementById('nextMonth').addEventListener('click', function() {
+      currentMonth++;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderTree();
+    });
+
+    document.getElementById('monthLabelBtn').addEventListener('click', openCustomize);
+
+    document.getElementById('prevShape').addEventListener('click', function() {
+      previewShapeIndex = (previewShapeIndex - 1 + shapeList.length) % shapeList.length;
+      renderPreview();
+    });
+
+    document.getElementById('nextShape').addEventListener('click', function() {
+      previewShapeIndex = (previewShapeIndex + 1) % shapeList.length;
+      renderPreview();
+    });
+
+    var colorRow = document.getElementById('colorRow');
+    Namu.STAR_COLORS.forEach(function(c, i) {
+      var btn = document.createElement('button');
+      btn.className = 'color-dot';
+      btn.type = 'button';
+      btn.dataset.index = i;
+      btn.style.background = c.fill;
+      btn.title = c.name;
+      btn.addEventListener('click', function() {
+        tempSettings.starColor = i;
+        document.querySelectorAll('.color-dot').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+      colorRow.appendChild(btn);
+    });
+
+    document.getElementById('saveCustom').addEventListener('click', function() {
+      Namu.saveTreeSettings(currentYear, currentMonth, tempSettings);
+      closeCustomize();
+      renderTree();
+    });
+
+    renderTree();
+    });
+  </script>
+</body>
+</html>

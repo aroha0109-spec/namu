@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>namu — 기록</title>
+  <link rel="stylesheet" href="namu.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sage: #6B906B;
+      --cream: #FDFBE6;
+      --brown: #635347;
+      --muted: #AAAAAA;
+      --white: #FFFFFF;
+    }
+
+    body {
+      background: #E8E4DC;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--sage);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 20px 28px;
+    }
+
+    .top-bar { margin-bottom: 16px; }
+
+    .back-btn {
+      display: inline-flex;
+      color: var(--white);
+      text-decoration: none;
+      font-size: 1.5rem;
+      line-height: 1;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .datetime {
+      display: flex;
+      justify-content: space-between;
+      color: var(--white);
+      font-size: 0.9375rem;
+      padding: 0 4px;
+    }
+
+    .record-card {
+      flex: 1;
+      background: var(--cream);
+      border-radius: 28px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 20px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field-group + .field-group {
+      margin-top: 8px;
+    }
+
+    .field-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 8px;
+    }
+
+    .field-label.hidden {
+      display: none;
+    }
+
+    .title-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1.4;
+      outline: none;
+    }
+
+    .title-input:disabled { opacity: 1; color: var(--brown); }
+    .title-input::placeholder { color: var(--muted); font-weight: 400; }
+
+    .body-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      color: var(--brown);
+      line-height: 1.7;
+      resize: none;
+      outline: none;
+      min-height: 120px;
+      flex: 1;
+    }
+
+    .body-input:disabled { opacity: 1; color: var(--brown); }
+    .body-input::placeholder { color: var(--muted); }
+
+    .emotion-badge {
+      display: none;
+      align-self: flex-start;
+      margin-top: 8px;
+      font-size: 0.9375rem;
+      color: var(--brown);
+    }
+
+    .emotion-badge.show { display: flex; align-items: center; gap: 6px; }
+    .emotion-badge .emoji { font-size: 1.375rem; }
+
+    .photo-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(90, 74, 64, 0.12);
+    }
+
+    .photo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .photo-add-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: none;
+      color: var(--brown);
+      font-size: 1.375rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .photo-add-btn.hidden { display: none; }
+
+    .photo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .photo-grid.empty::after {
+      content: '추가된 사진이 없습니다';
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .photo-item {
+      width: 100px;
+      height: 130px;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .photo-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .action-row { display: flex; gap: 12px; }
+
+    .action-btn {
+      height: 52px;
+      border: none;
+      border-radius: 999px;
+      background: var(--cream);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--brown);
+      cursor: pointer;
+    }
+
+    .action-btn:disabled { opacity: 0.55; cursor: default; }
+
+    .btn-emotion { flex: 0 0 38%; }
+    .btn-save { flex: 1; }
+
+    .btn-delete {
+      display: none;
+      flex: 0 0 30%;
+      background: transparent;
+      border: 1px solid #C07070;
+      color: #C07070;
+    }
+
+    .btn-delete.show { display: flex; align-items: center; justify-content: center; }
+
+    .action-row.view-mode .btn-save { flex: 1; }
+
+    .hidden-input { display: none; }
+
+    .emotion-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(90, 74, 64, 0.35);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .emotion-overlay.open { display: flex; }
+
+    .emotion-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--cream);
+      border-radius: 20px 20px 0 0;
+      padding: 28px 24px 36px;
+      text-align: center;
+    }
+
+    .emotion-sheet h3 {
+      font-size: 1rem;
+      color: var(--brown);
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .emotion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .emotion-opt {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 14px 20px;
+      border: 1.5px solid #E4E4E4;
+      border-radius: 14px;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--brown);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .emotion-opt .emoji { font-size: 1.5rem; }
+    .emotion-opt.selected { border-color: var(--sage); background: #EEF4EC; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <a href="home.html" class="back-btn" id="backBtn">&#8592;</a>
+      <div class="datetime">
+        <span id="recordDate"></span>
+        <span id="recordTime"></span>
+      </div>
+    </div>
+
+    <div class="record-card">
+      <div class="field-group">
+        <p class="field-label" id="titleLabel">제목</p>
+        <input type="text" class="title-input" id="titleInput" placeholder="제목을 입력하세요" maxlength="80">
+      </div>
+
+      <div class="field-group">
+        <p class="field-label" id="bodyLabel">내용</p>
+        <textarea class="body-input" id="bodyInput" placeholder="지금 떠오르는 생각을 적어보세요."></textarea>
+      </div>
+      <div class="emotion-badge" id="emotionBadge">
+        <span class="emoji" id="emotionEmoji"></span>
+        <span id="emotionLabel"></span>
+      </div>
+
+      <div class="photo-section">
+        <div class="photo-header">
+          <p class="field-label" style="margin-bottom:0">사진추가</p>
+          <button class="photo-add-btn" type="button" id="photoAddBtn">+</button>
+        </div>
+        <div class="photo-grid" id="photoGrid"></div>
+        <input type="file" accept="image/*" class="hidden-input" id="photoInput">
+      </div>
+    </div>
+
+    <div class="action-row" id="actionRow">
+      <button class="action-btn btn-emotion" type="button" id="emotionBtn">지금 감정</button>
+      <button class="action-btn btn-save" type="button" id="saveBtn">기록하기</button>
+      <button class="action-btn btn-delete font-ui" type="button" id="deleteBtn">삭제</button>
+    </div>
+  </div>
+
+  <div class="emotion-overlay" id="emotionOverlay">
+    <div class="emotion-sheet">
+      <h3>지금 기분은 어때요?</h3>
+      <div class="emotion-list" id="emotionList"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="namu.js"></script>
+  <script src="namu-firebase.js"></script>
+  <script>
+    Namu.bootstrap({ requireAuth: true }).then(function() {
+    var params = new URLSearchParams(window.location.search);
+    var editId = params.get('id');
+    var fromPage = params.get('from') || 'home';
+    var isExisting = !!editId;
+    var isEditing = !isExisting;
+
+    var photos = [];
+    var selectedEmotion = null;
+    var recordDate = new Date();
+
+    if (isExisting) {
+      var existing = Namu.getRecord(editId);
+      if (existing) {
+        document.getElementById('titleInput').value = existing.title || '';
+        document.getElementById('bodyInput').value = existing.body || '';
+        selectedEmotion = existing.emotion || null;
+        photos = existing.photos ? existing.photos.slice() : [];
+        recordDate = new Date(existing.createdAt);
+        document.getElementById('saveBtn').textContent = '수정하기';
+        document.title = 'namu — 기록 보기';
+        document.getElementById('backBtn').href = fromPage === 'archive' ? 'archive.html' : 'home.html';
+        isEditing = false;
+      }
+    }
+
+    document.getElementById('recordDate').textContent = Namu.formatDate(recordDate.toISOString());
+    document.getElementById('recordTime').textContent = Namu.formatTime(recordDate.toISOString());
+
+    function updateFieldLabels() {
+      document.getElementById('titleLabel').classList.toggle('hidden', !!document.getElementById('titleInput').value.trim());
+      document.getElementById('bodyLabel').classList.toggle('hidden', !!document.getElementById('bodyInput').value.trim());
+    }
+
+    document.getElementById('titleInput').addEventListener('input', updateFieldLabels);
+    document.getElementById('bodyInput').addEventListener('input', updateFieldLabels);
+    updateFieldLabels();
+
+    /* 감정 목록 생성 */
+    var emotionList = document.getElementById('emotionList');
+    Namu.EMOTIONS.forEach(function(em) {
+      var btn = document.createElement('button');
+      btn.className = 'emotion-opt';
+      btn.type = 'button';
+      btn.dataset.emotion = em.emoji;
+      btn.innerHTML = '<span class="emoji">' + em.emoji + '</span><span>' + em.label + '</span>';
+      btn.addEventListener('click', function() {
+        if (!isEditing) return;
+        showEmotion(em.emoji);
+        document.getElementById('emotionOverlay').classList.remove('open');
+        updateEmotionBtn();
+      });
+      emotionList.appendChild(btn);
+    });
+
+    function showEmotion(emoji) {
+      selectedEmotion = emoji;
+      var label = Namu.getEmotionLabel(emoji);
+      document.getElementById('emotionEmoji').textContent = emoji;
+      document.getElementById('emotionLabel').textContent = label;
+      document.getElementById('emotionBadge').classList.add('show');
+      document.querySelectorAll('.emotion-opt').forEach(function(btn) {
+        btn.classList.toggle('selected', btn.dataset.emotion === emoji);
+      });
+    }
+
+    function updateEmotionBtn() {
+      if (selectedEmotion) {
+        document.getElementById('emotionBtn').textContent = Namu.getEmotionLabel(selectedEmotion);
+      }
+    }
+
+    function setViewMode(view) {
+      isEditing = !view;
+      document.getElementById('titleInput').disabled = view;
+      document.getElementById('bodyInput').disabled = view;
+      document.getElementById('emotionBtn').disabled = view;
+      document.getElementById('photoAddBtn').classList.toggle('hidden', view);
+      document.getElementById('actionRow').classList.toggle('view-mode', view && isExisting);
+      document.getElementById('deleteBtn').classList.toggle('show', view && isExisting);
+
+      if (isExisting) {
+        document.getElementById('saveBtn').textContent = view ? '수정하기' : '수정완료';
+      }
+
+      renderPhotos();
+    }
+
+    function renderPhotos() {
+      var grid = document.getElementById('photoGrid');
+      grid.innerHTML = '';
+      grid.classList.toggle('empty', photos.length === 0);
+
+      photos.forEach(function(src, i) {
+        var div = document.createElement('div');
+        div.className = 'photo-item';
+        var removeBtn = isEditing
+          ? '<button class="photo-remove" type="button" data-i="' + i + '">×</button>'
+          : '';
+        div.innerHTML = '<img src="' + src + '" alt="">' + removeBtn;
+        grid.appendChild(div);
+      });
+
+      grid.querySelectorAll('.photo-remove').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          photos.splice(parseInt(btn.dataset.i), 1);
+          renderPhotos();
+        });
+      });
+    }
+
+    if (selectedEmotion) {
+      showEmotion(selectedEmotion);
+      updateEmotionBtn();
+    }
+
+    if (isExisting) setViewMode(true);
+    else renderPhotos();
+
+    document.getElementById('photoAddBtn').addEventListener('click', function() {
+      if (isEditing) document.getElementById('photoInput').click();
+    });
+
+    document.getElementById('photoInput').addEventListener('change', function(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        photos.push(ev.target.result);
+        renderPhotos();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('emotionBtn').addEventListener('click', function() {
+      if (isEditing) document.getElementById('emotionOverlay').classList.add('open');
+    });
+
+    document.getElementById('emotionOverlay').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', function() {
+      if (isExisting && !isEditing) {
+        setViewMode(false);
+        return;
+      }
+
+      var title = document.getElementById('titleInput').value.trim();
+      var body = document.getElementById('bodyInput').value.trim();
+      if (!title && !body) {
+        alert('제목 또는 내용을 입력해 주세요.');
+        return;
+      }
+      if (!title) title = body.slice(0, 30) + (body.length > 30 ? '…' : '');
+
+      if (isExisting) {
+        Namu.updateRecord(editId, {
+          title: title,
+          body: body,
+          emotion: selectedEmotion,
+          photos: photos
+        });
+        setViewMode(true);
+        alert('수정이 완료되었어요.');
+      } else {
+        var now = new Date();
+        var treeSettings = Namu.getTreeSettings(now.getFullYear(), now.getMonth());
+        var monthRecords = Namu.getRecordsByMonth(now.getFullYear(), now.getMonth());
+        var foliageScale = Namu.getFoliageScale(monthRecords.length + 1);
+        var starMeta = Namu.randomStarMeta(treeSettings.shape, foliageScale);
+        Namu.addRecord(Object.assign({
+          id: Date.now().toString(),
+          title: title,
+          body: body,
+          emotion: selectedEmotion,
+          photos: photos,
+          createdAt: new Date().toISOString()
+        }, starMeta));
+        window.location.href = 'home.html';
+      }
+    });
+
+    document.getElementById('deleteBtn').addEventListener('click', function() {
+      if (!isExisting) return;
+      if (!confirm('이 기록을 삭제할까요?')) return;
+      Namu.deleteRecord(editId);
+      window.location.href = fromPage === 'archive' ? 'archive.html' : 'home.html';
+    });
+    });
+  </script>
+</body>
+</html>
